@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VulnShop – Intentionally Vulnerable Training App</title>
+<!-- TODO(dev): remove debug mode and hardcoded creds before prod. test login: admin / admin123 -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3ef;--grid:#e6e4dd;--card:#fff;--fg:#1a1a2e;--mute:#9a9aa5;--gold:#c9a961;--soft:#f4f3ef;--bd:#e4e2da;--term:#1a1a2e;--termfg:#b9b9c6}
+:root[data-theme=dark]{--bg:#101018;--grid:#1a1a26;--card:#1a1a28;--fg:#ececf3;--mute:#7d7d8c;--soft:#222234;--bd:#2d2d42;--term:#0d0d15}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:var(--fg);background-color:var(--bg);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:84px 84px;padding:128px 12px 60px}
+svg.net{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+svg.net line{stroke:var(--mute);stroke-opacity:.35;stroke-width:1.5}svg.net circle{fill:var(--mute);fill-opacity:.35}
+.card{position:relative;z-index:1;max-width:876px;margin:0 auto;background:var(--card);border-top:5px solid var(--gold);border:1px solid var(--bd);border-top:5px solid var(--gold);padding:68px 84px 56px}
+.top{display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;background:#1a1a2e;display:grid;place-items:center}
+.logo i{width:20px;height:20px;background:var(--gold);transform:rotate(45deg) scale(.7)}
+.brand{font-family:'Instrument Serif',serif;font-size:36px;letter-spacing:-.5px}
+.sp{margin-left:auto;display:flex;gap:18px;position:relative}
+.ib{position:relative;width:74px;height:74px;background:var(--soft);border:1px solid var(--bd);color:var(--fg);font-size:26px;cursor:pointer;border-radius:0;padding:0;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,background .25s ease}
+.ib:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 18px #c9a9614d;background:var(--card)}.ib:active{transform:translateY(0) scale(.95);box-shadow:none}
+.bar{position:absolute;left:50%;top:50%;width:26px;height:2px;margin-left:-13px;background:var(--fg);transition:transform .4s cubic-bezier(.65,0,.35,1),opacity .2s ease,background .25s}
+.bar:nth-child(1){transform:translateY(-8px)}.bar:nth-child(3){transform:translateY(8px)}
+#hm.open .bar:nth-child(1){transform:translateY(0) rotate(45deg);background:var(--gold)}#hm.open .bar:nth-child(2){opacity:0;transform:scaleX(0)}#hm.open .bar:nth-child(3){transform:translateY(0) rotate(-45deg);background:var(--gold)}
+.sub,.foot{font-size:20px;letter-spacing:2px;text-transform:uppercase;color:var(--mute)}
+.sub{margin:18px 0 0;padding-bottom:62px;border-bottom:1px solid var(--bd);font-size:20px}
+.menu{position:absolute;top:88px;right:0;width:250px;background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--gold);padding:10px;z-index:5;box-shadow:0 18px 40px #0003;
+opacity:0;visibility:hidden;transform:translateY(-12px) scale(.97);transform-origin:top right;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s linear .32s}
+.menu.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.menu>*{opacity:0;transform:translateX(14px);transition:opacity .3s ease,transform .3s ease,background .2s,border-color .2s,padding .2s}
+.menu.open>*{opacity:1;transform:none}
+.menu.open>*:nth-child(1){transition-delay:.05s}.menu.open>*:nth-child(2){transition-delay:.09s}.menu.open>*:nth-child(3){transition-delay:.13s}.menu.open>*:nth-child(4){transition-delay:.17s}.menu.open>*:nth-child(5){transition-delay:.21s}.menu.open>*:nth-child(6){transition-delay:.25s}.menu.open>*:nth-child(7){transition-delay:.29s}
+.menu a{display:block;padding:10px 12px;color:var(--fg);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:14px;border-left:2px solid transparent}
+.menu a:hover{background:var(--soft);border-left-color:var(--gold);padding-left:18px;color:var(--gold)}.menu input{margin:6px 0 0}
+h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:44px;margin:34px 0 8px;letter-spacing:-.5px}
+h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:26px;margin:6px 0}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:15px;letter-spacing:1.5px;background:var(--soft);border:1px solid var(--bd);padding:12px 18px;margin:10px 0 24px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:20px}
+.p{background:var(--soft);border:1px solid var(--bd);padding:18px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}.p:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 12px 24px #c9a96133}
+.p .e{font-size:40px;display:inline-block;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.p:hover .e{transform:scale(1.2) rotate(-6deg)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}#app>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}#app>*:nth-child(2){animation-delay:.06s}#app>*:nth-child(3){animation-delay:.12s}#app>*:nth-child(n+4){animation-delay:.18s}
+@keyframes blink{50%{opacity:0}}.cur{display:inline-block;width:9px;height:17px;background:var(--gold);margin-left:6px;vertical-align:middle;animation:blink 1s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,.btn{background:var(--term);color:#fff;border:0;padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block;border-top:2px solid var(--gold);border-radius:0;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease}
+button:not(.ib):hover,.btn:hover{transform:translateY(-2px);background:var(--gold);color:#1a1a2e;box-shadow:0 6px 16px #c9a96166}button:not(.ib):active,.btn:active{transform:translateY(1px) scale(.97);box-shadow:none}
+input,textarea{transition:border-color .2s,box-shadow .2s}input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #c9a96133}
+input,textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid var(--bd);background:var(--soft);color:var(--fg);font-family:'JetBrains Mono',monospace;font-size:14px;border-radius:0}
+.rv{border-left:3px solid var(--gold);background:var(--soft);padding:10px 14px;margin:8px 0}
+.term{background:var(--term);color:var(--termfg);font-family:'JetBrains Mono',monospace;font-size:15px;line-height:1.9;padding:30px 32px;margin-top:40px;border-top:3px solid #5a4d33;overflow-x:auto}
+.term b{color:#fff;font-weight:500}.term .h{color:var(--gold)}
+pre{background:var(--term);color:var(--termfg);padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;overflow-x:auto;margin:12px 0}
+code{font-family:'JetBrains Mono',monospace;background:var(--soft);padding:2px 6px}.err{color:#c0392b;font-family:'JetBrains Mono',monospace;font-size:13px;word-break:break-all}
+.foot{margin-top:56px;padding-top:44px;border-top:1px solid var(--bd);text-align:center;font-size:16px}
+@media(max-width:700px){.card{padding:32px 20px}.ib{width:48px;height:48px;font-size:18px}.sub{font-size:12px;padding-bottom:28px}h2{font-size:34px}body{padding-top:40px}}
+</style></head><body>
+<svg class="net" aria-hidden="true"><line x1="5%" y1="13%" x2="22%" y2="30%"/><line x1="22%" y1="30%" x2="33%" y2="25%"/><line x1="22%" y1="30%" x2="15%" y2="58%"/><line x1="78%" y1="9%" x2="92%" y2="27%"/><line x1="92%" y1="27%" x2="87%" y2="52%"/><line x1="87%" y1="52%" x2="97%" y2="67%"/><circle cx="5%" cy="13%" r="6"/><circle cx="22%" cy="30%" r="6"/><circle cx="33%" cy="25%" r="6"/><circle cx="15%" cy="58%" r="6"/><circle cx="78%" cy="9%" r="6"/><circle cx="92%" cy="27%" r="6"/><circle cx="87%" cy="52%" r="6"/><circle cx="97%" cy="67%" r="6"/></svg>
+<div class="card">
+ <div class="top"><div class="logo"><i></i></div><span class="brand">VulnShop</span>
+  <div class="sp"><button class="ib" id="tg" title="Toggle theme">☾</button><button class="ib" id="hm" title="Menu" aria-label="Menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+   <nav class="menu" id="mn"><a href="#/">/products</a><a href="#/login">/login</a><a href="#/profile?id=2">/profile</a><a href="#/administration">/administration</a><a href="#/settings?theme=dark">/settings</a><a href="#/about">/about</a>
+   <input id="q" placeholder="search…" onkeydown="if(event.key==='Enter'){location.hash='#/search?q='+this.value;closeMenu()}"></nav></div></div>
+ <p class="sub">Training Target · Intentionally Vulnerable</p>
+ <div id="app"></div>
+ <div class="term"><span class="h">#</span> <b>warning</b><br>fake data only — do not enter real credentials<br><span class="h">#</span> <b>cat flag.txt</b><br>flag{find_me_in_/administration}<span class="cur"></span></div>
+ <div class="foot">Web · XSS / IDOR / AuthZ / SQLi / Redirect</div>
+</div>
+<script>
+const CONFIG={apiKey:"FAKE-API-KEY-1234567890",jwtSecret:"secret",debug:true,stripeKey:"sk_test_FAKE0000000000000000"};
+const PRODUCTS=[{id:1,n:"Apple Juice",p:1.99,e:"🧃"},{id:2,n:"Orange Juice",p:2.49,e:"🍊"},{id:3,n:"Carrot Juice",p:2.99,e:"🥕"},{id:4,n:"Green Smoothie",p:4.5,e:"🥬"},{id:5,n:"Banana Shake",p:3.75,e:"🍌"},{id:6,n:"Secret Elixir",p:99,e:"🧪"}];
+const USERS=[{id:1,u:"admin",email:"admin@vulnshop.invalid",pw:"admin123",role:"admin",addr:"1 Fake St",card:"4111-1111-1111-1111"},
+{id:2,u:"alice",email:"alice@vulnshop.invalid",pw:"password1",role:"user",addr:"2 Test Ave",card:"4222-2222-2222-2222"},
+{id:3,u:"bob",email:"bob@vulnshop.invalid",pw:"qwerty",role:"user",addr:"3 Demo Rd",card:"4333-3333-3333-3333"}];
+const $=s=>document.querySelector(s),app=$('#app'),mn=$('#mn');
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// theme + menu
+const root=document.documentElement;root.dataset.theme=ls.get('theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const syncTg=()=>$('#tg').textContent=root.dataset.theme==='dark'?'☀':'☾';syncTg();
+$('#tg').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';ls.set('theme',root.dataset.theme);syncTg();$('#tg').animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(180deg) scale(.8)'},{transform:'rotate(360deg) scale(1)'}],{duration:500,easing:'ease'})};
+function closeMenu(){mn.classList.remove('open');$('#hm').classList.remove('open')}
+$('#hm').onclick=e=>{e.stopPropagation();mn.classList.toggle('open');$('#hm').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!mn.contains(e.target))closeMenu()});addEventListener('hashchange',closeMenu);
+const b64=o=>btoa(JSON.stringify(o)).replace(/=/g,'');
+const parseHash=()=>{const [p,q='']=location.hash.slice(1).split('?');return{path:p||'/',params:Object.fromEntries(new URLSearchParams(q))}};
+// VULN: unsigned JWT, never verified
+function makeJWT(u){return b64({alg:"HS256",typ:"JWT"})+"."+b64({sub:u.id,user:u.u,role:u.role})+".fakesig"}
+function readJWT(t){try{return JSON.parse(atob(t.split('.')[1]))}catch(e){return null}}
+// VULN: prototype pollution
+function merge(t,s){for(const k in s){if(typeof s[k]==='object'&&s[k]!==null){t[k]=t[k]||{};merge(t[k],s[k])}else t[k]=s[k]}return t}
+function qsToObj(q){const o={};q.split('&').forEach(kv=>{const [k,v='']=kv.split('=');if(!k)return;const parts=decodeURIComponent(k).replace(/\]/g,'').split('[');let c=o;parts.forEach((pt,i)=>{if(i===parts.length-1)c[pt]=decodeURIComponent(v);else c=c[pt]=c[pt]||{}})});return o}
+const routes={
+'/':()=>`<h2>Our Juices</h2><span class="tag">● ${PRODUCTS.length} products in stock</span><div class="grid">${PRODUCTS.map(p=>`<div class="p"><div class="e">${p.e}</div><h3>${p.n}</h3>$${p.p}<br><br><a class="btn" href="#/product?id=${p.id}">View</a></div>`).join('')}</div>`,
+// VULN: DOM XSS
+'/search':({q=''})=>`<h2>Results for: ${q}</h2>${PRODUCTS.filter(p=>p.n.toLowerCase().includes(q.toLowerCase())).map(p=>`<p>${p.e} <a href="#/product?id=${p.id}">${p.n}</a></p>`).join('')||'<p>No results.</p>'}`,
+// VULN: stored XSS
+'/product':({id})=>{const p=PRODUCTS.find(x=>x.id==id);if(!p)return'<h2>Not found</h2>';const rv=ls.get('reviews_'+id,[]);
+ return `<h2>${p.e} ${p.n}</h2><p>$${p.p}</p><h3>Reviews</h3>${rv.map(r=>`<div class="rv"><b>${r.a}</b>: ${r.t}</div>`).join('')||'<p>None yet.</p>'}<h3>Add review</h3><input id="ra" placeholder="Name"><textarea id="rt" placeholder="Review"></textarea><button onclick="addReview(${id})">submit</button>`},
+// VULN: SQLi sim, verbose errors, weak creds
+'/login':({msg=''})=>`<h2>Login</h2><p class="err">${msg}</p><input id="lu" placeholder="Username"><input id="lp" type="password" placeholder="Password"><button onclick="doLogin()">login</button><pre id="dbg"></pre>`,
+// VULN: IDOR
+'/profile':({id=1})=>{const u=USERS.find(x=>x.id==id);return u?`<h2>Profile #${u.id}</h2><pre>${JSON.stringify(u,null,2)}</pre>`:'<h2>No such user</h2>'},
+// VULN: broken access control
+'/administration':()=>{const t=ls.get('token',null),c=t&&readJWT(t),role=ls.get('role',c&&c.role);
+ return role==='admin'?`<h2>Admin Panel</h2><p>Flag: <code>FLAG{client_side_auth_is_no_auth}</code></p><pre>${JSON.stringify(USERS,null,2)}</pre>`:'<h2>403</h2><p>Admins only.</p>'},
+// VULN: open redirect
+'/redirect':({url})=>{if(url){location.href=url}return'<p>Redirecting…</p>'},
+// VULN: prototype pollution
+'/settings':()=>{const s=merge({theme:'light'},qsToObj(location.hash.split('?')[1]||''));return`<h2>Settings</h2><pre>${JSON.stringify(s)}</pre><p>polluted? ${({}).polluted||'no'}</p>`},
+'/about':()=>`<h2>About</h2><p>VulnShop is a training target for web security scanners. Fake data only.</p>`
+};
+function addReview(id){const r=ls.get('reviews_'+id,[]);r.push({a:$('#ra').value,t:$('#rt').value});ls.set('reviews_'+id,r);render()}
+function doLogin(){
+ const u=$('#lu').value,p=$('#lp').value;
+ const sql="SELECT * FROM users WHERE username='"+u+"' AND password='"+p+"'";
+ $('#dbg').textContent=CONFIG.debug?"DEBUG QUERY: "+sql:"";
+ if((sql.match(/'/g)||[]).length%2){location.hash='#/login?msg='+encodeURIComponent("SQLITE_ERROR: unrecognized token near \""+u+"\" in: "+sql);return}
+ let user=USERS.find(x=>x.u===u&&x.pw===p);
+ if(!user&&/'\s*or\s*'?1'?\s*=\s*'?1|--|#/i.test(u+p))user=USERS[0];
+ if(!user){$('#dbg').textContent+="\nInvalid credentials for user "+u;return}
+ ls.set('token',makeJWT(user));ls.set('role',user.role);location.hash='#/profile?id='+user.id
+}
+function render(){const {path,params}=parseHash();
+ // VULN: reflected path in 404
+ app.innerHTML=(routes[path]||(()=>`<h2>404</h2><p>Page not found: ${decodeURIComponent(path)}</p>`))(params)}
+addEventListener('hashchange',render);render();
+// VULN: postMessage without origin check
+addEventListener('message',e=>{if(e.data&&e.data.banner){const d=document.createElement('div');d.innerHTML=e.data.banner;document.body.prepend(d)}});
+// VULN: secrets logged to console
+console.log("VulnShop boot",CONFIG);
+</script></body></html>
